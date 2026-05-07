@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login | Smart Career Guidance</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+    <main class="auth-wrap">
+        <section class="auth-card">
+            <aside class="auth-hero">
+                <h1>Smart Career Guidance</h1>
+                <p>Login to manage your profile, run skill-gap analysis, and apply to recommended jobs.</p>
+                <p>Backend API: FastAPI + MySQL + JWT</p>
+            </aside>
+
+            <section class="auth-form">
+                <h2>Student Login</h2>
+                <p class="subtitle">Use your student account credentials.</p>
+                <div id="loginMessage" class="message"></div>
+
+                <form id="loginForm" class="form-grid">
+                    <div>
+                        <label for="apiBaseUrl">API Base URL</label>
+                        <input id="apiBaseUrl" type="text" placeholder="http://127.0.0.1:8000/api/v1" required>
+                    </div>
+
+                    <div>
+                        <label for="email">Email</label>
+                        <input id="email" type="email" required>
+                    </div>
+
+                    <div>
+                        <label for="password">Password</label>
+                        <input id="password" type="password" required>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Login</button>
+                </form>
+                <div class="helper-row">
+                    <small class="muted">If you do not have an account, register via backend auth API or Swagger.</small>
+                    <a class="text-link" href="admin-login.html">Admin Login</a>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/login.js"></script>
+</body>
+</html>

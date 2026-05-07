@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Profile | Smart Career Guidance</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+    <main class="page-shell">
+        <header class="app-header">
+            <div class="brand"><span class="brand-mark">AI</span>Career Guidance Platform</div>
+            <a class="header-link" href="{{ url_for('auth.student_dashboard') }}">Back to Dashboard</a>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-stack">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="dashboard-grid">
+            <aside class="summary-card">
+                <p class="kicker">Profile setup</p>
+                <h1 class="dashboard-title">Student Details</h1>
+                <p class="meta">Provide your education and technical skill set. This powers your future skill-gap and career recommendations.</p>
+                <div class="highlight-row">
+                    <div class="highlight-item">Use clear education titles</div>
+                    <div class="highlight-item">List tools, languages, and frameworks</div>
+                    <div class="highlight-item">Keep profile updated as skills grow</div>
+                </div>
+            </aside>
+
+            <section class="profile-card">
+                <form method="post" class="form-grid">
+                    <div>
+                        <label for="highest_education" class="label">Highest Education</label>
+                        <input id="highest_education" name="highest_education" type="text" class="input" placeholder="B.Tech in Computer Science" value="{{ profile.highest_education if profile else '' }}" required>
+                    </div>
+
+                    <div>
+                        <label for="institution" class="label">Institution</label>
+                        <input id="institution" name="institution" type="text" class="input" placeholder="XYZ University" value="{{ profile.institution if profile else '' }}" required>
+                    </div>
+
+                    <div>
+                        <label for="graduation_year" class="label">Graduation Year</label>
+                        <input id="graduation_year" name="graduation_year" type="number" class="input" min="1980" max="2100" value="{{ profile.graduation_year if profile else '' }}" required>
+                    </div>
+
+                    <div>
+                        <label for="technical_skills" class="label">Technical Skills</label>
+                        <textarea id="technical_skills" name="technical_skills" class="textarea" placeholder="Python, SQL, Flask, HTML, CSS, JavaScript" required>{{ profile.technical_skills if profile else '' }}</textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Save Profile</button>
+                </form>
+            </section>
+        </section>
+    </main>
+</body>
+</html>

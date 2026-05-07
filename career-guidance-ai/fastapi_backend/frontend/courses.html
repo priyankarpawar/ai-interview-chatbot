@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recommended Courses | Smart Career Guidance</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">Student Panel</div>
+            <ul class="nav-list">
+                <li><a href="dashboard.html" data-page="dashboard">Dashboard</a></li>
+                <li><a href="profile.html" data-page="profile">Profile Editing</a></li>
+                <li><a href="skills.html" data-page="skills">Skill Input</a></li>
+                <li><a href="skill-gap.html" data-page="skill-gap">Skill Gap Analysis</a></li>
+                <li><a href="courses.html" data-page="courses">Recommended Courses</a></li>
+                <li><a href="jobs.html" data-page="jobs">Job Recommendations</a></li>
+            </ul>
+        </aside>
+
+        <main class="main">
+            <div class="topbar">
+                <h1 class="title">Recommended Courses</h1>
+                <button id="logoutBtn" class="btn-danger">Logout</button>
+            </div>
+
+            <section class="card">
+                <div class="helper-row">
+                    <p class="subtitle">Courses are based on latest skill-gap analysis.</p>
+                    <button id="refreshCoursesBtn" class="btn-secondary">Refresh from API</button>
+                </div>
+                <div id="coursesMessage" class="message"></div>
+                <ul id="coursesList" class="list"></ul>
+            </section>
+        </main>
+    </div>
+
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/common.js"></script>
+    <script src="assets/js/courses.js"></script>
+</body>
+</html>

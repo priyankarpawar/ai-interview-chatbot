@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill Gap Analysis | Smart Career Guidance</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">Student Panel</div>
+            <ul class="nav-list">
+                <li><a href="dashboard.html" data-page="dashboard">Dashboard</a></li>
+                <li><a href="profile.html" data-page="profile">Profile Editing</a></li>
+                <li><a href="skills.html" data-page="skills">Skill Input</a></li>
+                <li><a href="skill-gap.html" data-page="skill-gap">Skill Gap Analysis</a></li>
+                <li><a href="courses.html" data-page="courses">Recommended Courses</a></li>
+                <li><a href="jobs.html" data-page="jobs">Job Recommendations</a></li>
+            </ul>
+        </aside>
+
+        <main class="main">
+            <div class="topbar">
+                <h1 class="title">Skill Gap Analysis</h1>
+                <button id="logoutBtn" class="btn-danger">Logout</button>
+            </div>
+
+            <section class="card">
+                <div class="helper-row">
+                    <p class="subtitle">Compare your skills with your target role and generate recommendations.</p>
+                    <button id="runAnalysisBtn" class="btn-primary">Run Analysis</button>
+                </div>
+                <div id="skillGapMessage" class="message"></div>
+            </section>
+
+            <div class="grid-2" style="margin-top: 16px;">
+                <section class="card">
+                    <h3>Current Skills</h3>
+                    <ul id="currentSkillsList" class="list"></ul>
+                </section>
+
+                <section class="card">
+                    <h3>Missing Skills</h3>
+                    <p><strong>Target Role:</strong> <span id="targetRoleValue">-</span></p>
+                    <ul id="missingSkillsList" class="list"></ul>
+                </section>
+            </div>
+
+            <section class="card" style="margin-top: 16px;">
+                <h3>Recommended Courses</h3>
+                <ul id="recommendedCoursesList" class="list"></ul>
+            </section>
+        </main>
+    </div>
+
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/common.js"></script>
+    <script src="assets/js/skill-gap.js"></script>
+</body>
+</html>

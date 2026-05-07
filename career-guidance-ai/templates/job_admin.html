@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Admin Job Management | Smart Career Guidance</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+    <main class="page-shell">
+        <header class="app-header">
+            <div class="brand"><span class="brand-mark">AI</span>Career Guidance Platform</div>
+            <a class="header-link" href="{{ url_for('auth.logout') }}">Logout</a>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-stack">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="dashboard-grid">
+            <section class="dashboard-card">
+                <p class="kicker">Admin control</p>
+                <h1 class="dashboard-title">Job Role Management</h1>
+                <p class="meta">Manage jobs, pipeline transitions, queue operations, and audit visibility from one place.</p>
+
+                <div class="actions">
+                    <span class="badge">{{ user.role }}</span>
+                </div>
+
+                <form method="post" class="form-grid" style="margin-top: 1rem;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div>
+                        <label for="job_title" class="label">Job Title</label>
+                        <input id="job_title" name="job_title" type="text" class="input" required>
+                    </div>
+
+                    <div>
+                        <label for="required_skills" class="label">Required Skills</label>
+                        <textarea id="required_skills" name="required_skills" class="textarea" placeholder="Python, Flask, SQL, API Development" required></textarea>
+                    </div>
+
+                    <div class="metric-grid">
+                        <div class="metric-card">
+                            <label for="min_salary" class="label">Min Salary</label>
+                            <input id="min_salary" name="min_salary" type="number" min="0" step="0.01" class="input" required>
+                        </div>
+                        <div class="metric-card">
+                            <label for="max_salary" class="label">Max Salary</label>
+                            <input id="max_salary" name="max_salary" type="number" min="0" step="0.01" class="input" required>
+                        </div>
+                        <div class="metric-card">
+                            <label for="experience_level" class="label">Experience</label>
+                            <select id="experience_level" name="experience_level" class="input" required>
+                                <option value="">Select level</option>
+                                <option value="beginner">Beginner</option>
+                                <option value="intermediate">Intermediate</option>
+                                <option value="advanced">Advanced</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="metric-grid">
+                        <div class="metric-card">
+                            <label for="location" class="label">Location</label>
+                            <input id="location" name="location" type="text" class="input" placeholder="Bengaluru / Remote">
+                        </div>
+                        <div class="metric-card">
+                            <label for="work_mode" class="label">Work Mode</label>
+                            <select id="work_mode" name="work_mode" class="input">
+                                <option value="">Not specified</option>
+                                <option value="onsite">Onsite</option>
+                                <option value="hybrid">Hybrid</option>
+                                <option value="remote">Remote</option>
+                            </select>
+                        </div>
+                        <div class="metric-card">
+                            <label for="company_type" class="label">Company Type</label>
+                            <input id="company_type" name="company_type" type="text" class="input" placeholder="Product / Startup / Service / MNC">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Add Job Role</button>
+                </form>
+            </section>
+
+            <aside class="summary-card">
+                <h2>Current Snapshot</h2>
+                <div class="data-list">
+                    <div>
+                        <span class="data-label">Filtered Jobs</span>
+                        {{ job_pagination.total }}
+                    </div>
+                    <div>
+                        <span class="data-label">Total Applications</span>
+                        {{ total_applications }}
+                    </div>
+                    <div>
+                        <span class="data-label">Queue Pending</span>
+                        {{ email_queue_counts.get('pending', 0) }}
+                    </div>
+                    <div>
+                        <span class="data-label">Queue Failed</span>
+                        {{ email_queue_counts.get('failed', 0) }}
+                    </div>
+                </div>
+                <p class="meta">Pipeline is strict: applied -> reviewed -> shortlisted -> interviewing -> hired/rejected.</p>
+            </aside>
+        </section>
+
+        <section class="summary-card" style="margin-top: 1.1rem;">
+            <div class="section-head">
+                <h2>Email Queue</h2>
+            </div>
+            <form method="post" action="{{ url_for('job.process_email_queue_route') }}" class="inline-form" style="margin-top: 0.7rem;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="redirect_to" value="{{ request.full_path }}">
+                <div>
+                    <label class="label" for="queue_limit">Batch Size</label>
+                    <input id="queue_limit" class="input" type="number" name="limit" min="1" max="200" value="20" style="max-width: 8rem;">
+                </div>
+                <button type="submit" class="btn btn-primary">Process Queue</button>
+            </form>
+            <div class="data-list" style="margin-top: 0.75rem;">
+                <div><span class="data-label">Pending</span>{{ email_queue_counts.get('pending', 0) }}</div>
+                <div><span class="data-label">Sent</span>{{ email_queue_counts.get('sent', 0) }}</div>
+                <div><span class="data-label">Failed</span>{{ email_queue_counts.get('failed', 0) }}</div>
+            </div>
+        </section>
+
+        <section class="summary-card" style="margin-top: 1.1rem;" id="dataCleaningSection">
+            <h2>Job Data Cleaning (Module 4)</h2>
+            <p class="meta">Preview cleaned records before applying changes to the database.</p>
+
+            <div class="actions">
+                <button type="button" class="btn btn-ghost" id="previewCleaningBtn">Preview Cleaned Jobs</button>
+                <button type="button" class="btn btn-primary" id="applyCleaningBtn">Apply Cleaning</button>
+            </div>
+
+            <div class="ai-message" id="cleaningMessage"></div>
+
+            <div class="admin-cleaning-grid">
+                <div class="summary-card">
+                    <h3>Cleaning Metrics</h3>
+                    <div class="data-list" id="cleaningMetrics">
+                        <div><span class="data-label">Total Rows</span>-</div>
+                        <div><span class="data-label">Empty Titles</span>-</div>
+                        <div><span class="data-label">Duplicates</span>-</div>
+                        <div><span class="data-label">Updated Rows</span>-</div>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <h3>Preview</h3>
+                    <div id="cleaningPreview" class="meta">No preview yet.</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="summary-card" style="margin-top: 1.1rem;">
+            <h2>Applications Analytics</h2>
+            <div class="analytics-grid">
+                <article class="chart-card">
+                    <h3>By Job Role</h3>
+                    {% if applications_by_job %}
+                        {% for row in applications_by_job %}
+                            <div class="chart-row">
+                                <span class="chart-label">{{ row.label }}</span>
+                                <span class="chart-track"><span class="chart-bar" style="width: {{ row.width }}%;"></span></span>
+                                <span class="chart-value">{{ row.value }}</span>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="meta">No data available.</p>
+                    {% endif %}
+                </article>
+
+                <article class="chart-card">
+                    <h3>By Status</h3>
+                    {% if applications_by_status %}
+                        {% for row in applications_by_status %}
+                            <div class="chart-row">
+                                <span class="chart-label">{{ row.label }}</span>
+                                <span class="chart-track"><span class="chart-bar chart-bar-alt" style="width: {{ row.width }}%;"></span></span>
+                                <span class="chart-value">{{ row.value }}</span>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="meta">No data available.</p>
+                    {% endif %}
+                </article>
+
+                <article class="chart-card">
+                    <h3>Last 14 Days</h3>
+                    {% if applications_trend %}
+                        {% for row in applications_trend %}
+                            <div class="chart-row">
+                                <span class="chart-label">{{ row.label }}</span>
+                                <span class="chart-track"><span class="chart-bar chart-bar-soft" style="width: {{ row.width }}%;"></span></span>
+                                <span class="chart-value">{{ row.value }}</span>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="meta">No data available.</p>
+                    {% endif %}
+                </article>
+            </div>
+        </section>
+
+        <section class="summary-card" style="margin-top: 1.1rem;">
+            <div class="section-head">
+                <h2>Existing Job Roles</h2>
+                <div class="actions">
+                    <a class="btn btn-ghost" href="{{ url_for('job.export_jobs_csv', job_q=job_query_text) }}">Export Jobs CSV</a>
+                </div>
+            </div>
+
+            <form method="get" class="filter-grid">
+                <div>
+                    <label for="job_q" class="label">Search Jobs</label>
+                    <input id="job_q" name="job_q" type="text" class="input" value="{{ job_query_text }}" placeholder="title, skills, location, mode">
+                </div>
+                <div>
+                    <label for="per_page_jobs" class="label">Rows Per Page</label>
+                    <input id="per_page_jobs" name="per_page" type="number" min="5" max="50" class="input" value="{{ per_page }}">
+                </div>
+                <input type="hidden" name="app_q" value="{{ app_query_text }}">
+                <input type="hidden" name="audit_q" value="{{ audit_query_text }}">
+                <input type="hidden" name="audit_action" value="{{ audit_action }}">
+                <input type="hidden" name="audit_entity_type" value="{{ audit_entity_type }}">
+                <input type="hidden" name="audit_actor" value="{{ audit_actor }}">
+                <input type="hidden" name="audit_from" value="{{ audit_from }}">
+                <input type="hidden" name="audit_to" value="{{ audit_to }}">
+                <input type="hidden" name="job_page" value="1">
+                <input type="hidden" name="app_page" value="{{ application_pagination.page }}">
+                <input type="hidden" name="audit_page" value="{{ audit_pagination.page }}">
+                <button type="submit" class="btn btn-primary">Apply Filters</button>
+            </form>
+
+            {% if jobs %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Job Title</th>
+                                <th>Required Skills</th>
+                                <th>Salary Range</th>
+                                <th>Experience</th>
+                                <th>Location</th>
+                                <th>Mode</th>
+                                <th>Company Type</th>
+                                <th>Applied</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for job in jobs %}
+                                <tr>
+                                    <td>{{ job.id }}</td>
+                                    <td>{{ job.job_title }}</td>
+                                    <td>{{ job.required_skills }}</td>
+                                    <td>{{ job.min_salary }} - {{ job.max_salary }}</td>
+                                    <td>{{ job.experience_level }}</td>
+                                    <td>{{ job.location or '-' }}</td>
+                                    <td>{{ job.work_mode or '-' }}</td>
+                                    <td>{{ job.company_type or '-' }}</td>
+                                    <td>{{ application_counts.get(job.id, 0) }}</td>
+                                    <td>
+                                        <form method="post" action="{{ url_for('job.delete_job', job_id=job.id) }}">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="redirect_to" value="{{ request.full_path }}">
+                                            <button type="submit" class="btn btn-ghost">Delete</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination-row">
+                    {% if job_pagination.has_prev %}
+                        <a class="btn btn-ghost" href="{{ url_for('job.manage_jobs', job_q=job_query_text, app_q=app_query_text, audit_q=audit_query_text, audit_action=audit_action, audit_entity_type=audit_entity_type, audit_actor=audit_actor, audit_from=audit_from, audit_to=audit_to, per_page=per_page, job_page=job_pagination.prev_num, app_page=application_pagination.page, audit_page=audit_pagination.page) }}">Previous</a>
+                    {% endif %}
+                    <span class="meta">Page {{ job_pagination.page }} of {{ job_pagination.pages }}</span>
+                    {% if job_pagination.has_next %}
+                        <a class="btn btn-ghost" href="{{ url_for('job.manage_jobs', job_q=job_query_text, app_q=app_query_text, audit_q=audit_query_text, audit_action=audit_action, audit_entity_type=audit_entity_type, audit_actor=audit_actor, audit_from=audit_from, audit_to=audit_to, per_page=per_page, job_page=job_pagination.next_num, app_page=application_pagination.page, audit_page=audit_pagination.page) }}">Next</a>
+                    {% endif %}
+                </div>
+            {% else %}
+                <p class="meta">No job roles found for current filters.</p>
+            {% endif %}
+        </section>
+
+        <section class="summary-card" style="margin-top: 1.1rem;">
+            <div class="section-head">
+                <h2>Applications Received</h2>
+                <div class="actions">
+                    <a class="btn btn-ghost" href="{{ url_for('job.export_applications_csv', app_q=app_query_text) }}">Export CSV</a>
+                    <a class="btn btn-ghost" href="{{ url_for('job.export_applications_pdf', app_q=app_query_text) }}">Export PDF</a>
+                </div>
+            </div>
+
+            <form method="get" class="filter-grid">
+                <div>
+                    <label for="app_q" class="label">Search Applications</label>
+                    <input id="app_q" name="app_q" type="text" class="input" value="{{ app_query_text }}" placeholder="student, email, role, status">
+                </div>
+                <div>
+                    <label for="per_page_apps" class="label">Rows Per Page</label>
+                    <input id="per_page_apps" name="per_page" type="number" min="5" max="50" class="input" value="{{ per_page }}">
+                </div>
+                <input type="hidden" name="job_q" value="{{ job_query_text }}">
+                <input type="hidden" name="audit_q" value="{{ audit_query_text }}">
+                <input type="hidden" name="audit_action" value="{{ audit_action }}">
+                <input type="hidden" name="audit_entity_type" value="{{ audit_entity_type }}">
+                <input type="hidden" name="audit_actor" value="{{ audit_actor }}">
+                <input type="hidden" name="audit_from" value="{{ audit_from }}">
+                <input type="hidden" name="audit_to" value="{{ audit_to }}">
+                <input type="hidden" name="job_page" value="{{ job_pagination.page }}">
+                <input type="hidden" name="app_page" value="1">
+                <input type="hidden" name="audit_page" value="{{ audit_pagination.page }}">
+                <button type="submit" class="btn btn-primary">Apply Filters</button>
+            </form>
+
+            {% if recent_applications %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Applied At</th>
+                                <th>Student</th>
+                                <th>Email</th>
+                                <th>Job Role</th>
+                                <th>Pipeline</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for application, student, job in recent_applications %}
+                                <tr>
+                                    <td>{{ application.applied_at }}</td>
+                                    <td>{{ student.name }}</td>
+                                    <td>{{ student.email }}</td>
+                                    <td>{{ job.job_title }}</td>
+                                    <td>
+                                        <form method="post" action="{{ url_for('job.update_application_status', application_id=application.id) }}" class="pipeline-form">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="redirect_to" value="{{ request.full_path }}">
+                                            <div class="pipeline-grid">
+                                                <select name="status" class="input">
+                                                    {% for status in application_statuses %}
+                                                        <option value="{{ status }}" {% if status == application.status %}selected{% endif %}>{{ status.title() }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                                <input
+                                                    type="datetime-local"
+                                                    name="interview_at"
+                                                    class="input"
+                                                    value="{% if application.interview_at %}{{ application.interview_at.strftime('%Y-%m-%dT%H:%M') }}{% endif %}"
+                                                >
+                                                <input
+                                                    type="text"
+                                                    name="rejected_reason"
+                                                    class="input"
+                                                    placeholder="Rejection reason"
+                                                    value="{{ application.rejected_reason or '' }}"
+                                                >
+                                                <textarea
+                                                    name="admin_notes"
+                                                    class="textarea"
+                                                    placeholder="Admin notes"
+                                                >{{ application.admin_notes or '' }}</textarea>
+                                                <button type="submit" class="btn btn-primary">Save</button>
+                                            </div>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination-row">
+                    {% if application_pagination.has_prev %}
+                        <a class="btn btn-ghost" href="{{ url_for('job.manage_jobs', job_q=job_query_text, app_q=app_query_text, audit_q=audit_query_text, audit_action=audit_action, audit_entity_type=audit_entity_type, audit_actor=audit_actor, audit_from=audit_from, audit_to=audit_to, per_page=per_page, job_page=job_pagination.page, app_page=application_pagination.prev_num, audit_page=audit_pagination.page) }}">Previous</a>
+                    {% endif %}
+                    <span class="meta">Page {{ application_pagination.page }} of {{ application_pagination.pages }}</span>
+                    {% if application_pagination.has_next %}
+                        <a class="btn btn-ghost" href="{{ url_for('job.manage_jobs', job_q=job_query_text, app_q=app_query_text, audit_q=audit_query_text, audit_action=audit_action, audit_entity_type=audit_entity_type, audit_actor=audit_actor, audit_from=audit_from, audit_to=audit_to, per_page=per_page, job_page=job_pagination.page, app_page=application_pagination.next_num, audit_page=audit_pagination.page) }}">Next</a>
+                    {% endif %}
+                </div>
+            {% else %}
+                <p class="meta">No applications found for current filters.</p>
+            {% endif %}
+        </section>
+
+        <section class="summary-card" style="margin-top: 1.1rem;">
+            <h2>Application Timeline</h2>
+            {% if timeline_events %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>When</th>
+                                <th>Student</th>
+                                <th>Job</th>
+                                <th>Event</th>
+                                <th>From</th>
+                                <th>To</th>
+                                <th>Note</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for event, application, student, job in timeline_events %}
+                                <tr>
+                                    <td>{{ event.created_at }}</td>
+                                    <td>{{ student.name }}</td>
+                                    <td>{{ job.job_title }}</td>
+                                    <td>{{ event.event_type }}</td>
+                                    <td>{{ event.from_status or '-' }}</td>
+                                    <td>{{ event.to_status or '-' }}</td>
+                                    <td>{{ event.note or '-' }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="meta">No timeline events yet.</p>
+            {% endif %}
+        </section>
+
+        <section class="summary-card" style="margin-top: 1.1rem;">
+            <div class="section-head">
+                <h2>Audit Logs</h2>
+                <div class="actions">
+                    <a
+                        class="btn btn-ghost"
+                        href="{{ url_for('job.export_audit_logs_csv', audit_q=audit_query_text, audit_action=audit_action, audit_entity_type=audit_entity_type, audit_actor=audit_actor, audit_from=audit_from, audit_to=audit_to) }}"
+                    >Export Audit CSV</a>
+                </div>
+            </div>
+
+            <form method="get" class="filter-grid">
+                <div>
+                    <label class="label" for="audit_q">Search Logs</label>
+                    <input id="audit_q" name="audit_q" type="text" class="input" value="{{ audit_query_text }}" placeholder="action, entity, ip, actor">
+                </div>
+                <div>
+                    <label class="label" for="audit_actor">Actor Email</label>
+                    <input id="audit_actor" name="audit_actor" type="text" class="input" value="{{ audit_actor }}" placeholder="admin@example.com">
+                </div>
+                <div>
+                    <label class="label" for="audit_action">Action</label>
+                    <select id="audit_action" name="audit_action" class="input">
+                        <option value="">All Actions</option>
+                        {% for item in available_audit_actions %}
+                            <option value="{{ item }}" {% if audit_action == item %}selected{% endif %}>{{ item }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="label" for="audit_entity_type">Entity Type</label>
+                    <select id="audit_entity_type" name="audit_entity_type" class="input">
+                        <option value="">All Entities</option>
+                        {% for item in available_audit_entity_types %}
+                            <option value="{{ item }}" {% if audit_entity_type == item %}selected{% endif %}>{{ item }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="label" for="audit_from">From Date</label>
+                    <input id="audit_from" name="audit_from" type="date" class="input" value="{{ audit_from }}">
+                </div>
+                <div>
+                    <label class="label" for="audit_to">To Date</label>
+                    <input id="audit_to" name="audit_to" type="date" class="input" value="{{ audit_to }}">
+                </div>
+                <input type="hidden" name="job_q" value="{{ job_query_text }}">
+                <input type="hidden" name="app_q" value="{{ app_query_text }}">
+                <input type="hidden" name="per_page" value="{{ per_page }}">
+                <input type="hidden" name="job_page" value="{{ job_pagination.page }}">
+                <input type="hidden" name="app_page" value="{{ application_pagination.page }}">
+                <input type="hidden" name="audit_page" value="1">
+                <button type="submit" class="btn btn-primary">Apply Filters</button>
+            </form>
+
+            {% if audit_logs %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>When</th>
+                                <th>Actor</th>
+                                <th>Action</th>
+                                <th>Entity</th>
+                                <th>IP</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log, actor in audit_logs %}
+                                <tr>
+                                    <td>{{ log.created_at }}</td>
+                                    <td>{% if actor %}{{ actor.email }}{% else %}system{% endif %}</td>
+                                    <td>{{ log.action }}</td>
+                                    <td>{{ log.entity_type or '-' }} #{{ log.entity_id or '-' }}</td>
+                                    <td>{{ log.ip_address or '-' }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination-row">
+                    {% if audit_pagination.has_prev %}
+                        <a class="btn btn-ghost" href="{{ url_for('job.manage_jobs', job_q=job_query_text, app_q=app_query_text, audit_q=audit_query_text, audit_action=audit_action, audit_entity_type=audit_entity_type, audit_actor=audit_actor, audit_from=audit_from, audit_to=audit_to, per_page=per_page, job_page=job_pagination.page, app_page=application_pagination.page, audit_page=audit_pagination.prev_num) }}">Previous</a>
+                    {% endif %}
+                    <span class="meta">Page {{ audit_pagination.page }} of {{ audit_pagination.pages }}</span>
+                    {% if audit_pagination.has_next %}
+                        <a class="btn btn-ghost" href="{{ url_for('job.manage_jobs', job_q=job_query_text, app_q=app_query_text, audit_q=audit_query_text, audit_action=audit_action, audit_entity_type=audit_entity_type, audit_actor=audit_actor, audit_from=audit_from, audit_to=audit_to, per_page=per_page, job_page=job_pagination.page, app_page=application_pagination.page, audit_page=audit_pagination.next_num) }}">Next</a>
+                    {% endif %}
+                </div>
+            {% else %}
+                <p class="meta">No audit logs yet.</p>
+            {% endif %}
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/admin_jobs.js') }}"></script>
+</body>
+</html>

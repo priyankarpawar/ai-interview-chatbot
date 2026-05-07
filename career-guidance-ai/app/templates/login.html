@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Smart Career Guidance</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+    <main class="page-shell">
+        <header class="app-header">
+            <div class="brand"><span class="brand-mark">AI</span>Career Guidance Platform</div>
+        </header>
+
+        <section class="auth-layout">
+            <aside class="auth-hero">
+                <div>
+                    <p class="kicker">Skills-first planning</p>
+                    <h1>Turn your profile into a career roadmap.</h1>
+                    <p>Get role-aligned guidance, identify skill gaps, and track your progress from one dashboard.</p>
+                </div>
+                <div class="highlight-row">
+                    <div class="highlight-item">Live profile-based recommendations</div>
+                    <div class="highlight-item">Skill confidence and readiness tracking</div>
+                    <div class="highlight-item">Structured learning path by role</div>
+                </div>
+            </aside>
+
+            <section class="auth-card">
+                <h1>Welcome back</h1>
+                <p class="subtle">Sign in to continue your learning journey.</p>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-stack">
+                            {% for category, message in messages %}
+                                <div class="flash flash-{{ category }}">{{ message }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <form method="post" action="{{ url_for('auth.login') }}" class="form-grid">
+                    <div>
+                        <label for="email" class="label">Email</label>
+                        <input id="email" name="email" type="email" class="input" required>
+                    </div>
+
+                    <div>
+                        <label for="password" class="label">Password</label>
+                        <input id="password" name="password" type="password" class="input" required>
+                    </div>
+
+                    <label for="remember" class="checkbox-row">
+                        <input id="remember" name="remember" type="checkbox">
+                        Remember me
+                    </label>
+
+                    <button type="submit" class="btn btn-primary">Sign In</button>
+                </form>
+
+                <p class="auth-footer">No account yet? <a href="{{ url_for('auth.register') }}">Create one</a></p>
+            </section>
+        </section>
+    </main>
+</body>
+</html>

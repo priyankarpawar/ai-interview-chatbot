@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Student Dashboard | Smart Career Guidance</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+    <main class="page-shell">
+        <header class="app-header">
+            <div class="brand"><span class="brand-mark">AI</span>Career Guidance Platform</div>
+            <a class="header-link" href="{{ url_for('auth.logout') }}">Logout</a>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-stack">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="dashboard-grid">
+            <section class="dashboard-card">
+                <p class="kicker">Student workspace</p>
+                <h1 class="dashboard-title">Welcome, {{ user.name }}</h1>
+                <p class="meta">Role: {{ user.role }}</p>
+                <p><span class="badge">{{ user.role }}</span></p>
+
+                <div class="metric-grid">
+                    <article class="metric-card">
+                        <h3>Profile Status</h3>
+                        <p>{% if profile %}Complete{% else %}Pending{% endif %}</p>
+                    </article>
+                    <article class="metric-card">
+                        <h3>Skills</h3>
+                        <p>{% if profile and profile.skills %}Listed{% else %}Not Added{% endif %}</p>
+                    </article>
+                    <article class="metric-card">
+                        <h3>Applications</h3>
+                        <p>{{ applications|length }}</p>
+                    </article>
+                </div>
+
+                <div class="actions">
+                    <a href="{{ url_for('student.profile') }}" class="btn btn-primary">
+                        {% if profile %}Edit Profile{% else %}Create Profile{% endif %}
+                    </a>
+                </div>
+            </section>
+
+            <section class="summary-card">
+                <h2>Profile Summary</h2>
+                {% if profile %}
+                    <div class="data-list">
+                        <div>
+                            <span class="data-label">Education</span>
+                            {{ profile.education }}
+                        </div>
+                        <div>
+                            <span class="data-label">Branch</span>
+                            {{ profile.branch }}
+                        </div>
+                        <div>
+                            <span class="data-label">Skills</span>
+                            {{ profile.skills }}
+                        </div>
+                        <div>
+                            <span class="data-label">Interests</span>
+                            {{ profile.interests or '-' }}
+                        </div>
+                        <div>
+                            <span class="data-label">Experience Level</span>
+                            {{ profile.experience_level }}
+                        </div>
+                        <div>
+                            <span class="data-label">Preferred Role</span>
+                            {{ profile.preferred_role or '-' }}
+                        </div>
+                        <div>
+                            <span class="data-label">Preferred Location</span>
+                            {{ profile.preferred_location or '-' }}
+                        </div>
+                        <div>
+                            <span class="data-label">Preferred Work Mode</span>
+                            {{ profile.preferred_work_mode or '-' }}
+                        </div>
+                        <div>
+                            <span class="data-label">Preferred Company Type</span>
+                            {{ profile.preferred_company_type or '-' }}
+                        </div>
+                        <div>
+                            <span class="data-label">Preferred Min Salary</span>
+                            {{ profile.preferred_min_salary if profile.preferred_min_salary is not none else '-' }}
+                        </div>
+                    </div>
+                {% else %}
+                    <p class="meta">No profile data yet. Add your details to unlock recommendations and skill-gap insights.</p>
+                    <div class="actions">
+                        <a href="{{ url_for('student.profile') }}" class="btn btn-ghost">Add Details</a>
+                    </div>
+                {% endif %}
+            </section>
+        </section>
+
+        <section class="summary-card ai-insights" id="aiInsights" style="margin-top: 1.1rem;">
+            <p class="kicker" style="color: var(--text-2);">AI modules 5-9</p>
+            <h2 class="dashboard-title" style="font-size: 1.35rem; margin-top: 0.2rem;">AI Insights</h2>
+            <p class="meta">Run skill gap, recommendations, salary prediction, learning path, and interview prep from your profile data.</p>
+
+            <div class="actions ai-controls">
+                <button type="button" class="btn btn-primary" id="runSkillGapBtn">Run Skill Gap</button>
+                <button type="button" class="btn btn-ghost" id="runRecommendationsBtn">Get Job Recommendations</button>
+                <button type="button" class="btn btn-ghost" id="runSalaryBtn">Predict Salary</button>
+                <button type="button" class="btn btn-ghost" id="runLearningPathBtn">Generate Learning Path</button>
+                <button type="button" class="btn btn-ghost" id="runInterviewPrepBtn">Generate Interview Prep</button>
+                <button type="button" class="btn btn-ghost" id="loadInterviewHistoryBtn">Interview History</button>
+            </div>
+
+            <div class="ai-message" id="aiMessage"></div>
+
+            <div class="ai-results-grid ai-results-grid-wide">
+                <article class="ai-panel">
+                    <h3>Skill Gap</h3>
+                    <div class="ai-panel-body" id="skillGapResult">No result yet.</div>
+                </article>
+
+                <article class="ai-panel">
+                    <h3>Recommended Jobs</h3>
+                    <div class="ai-panel-body" id="recommendationResult">No result yet.</div>
+                </article>
+
+                <article class="ai-panel">
+                    <h3>Salary Prediction</h3>
+                    <div class="ai-panel-body" id="salaryResult">No result yet.</div>
+                </article>
+
+                <article class="ai-panel">
+                    <h3>Learning Path (Module 8)</h3>
+                    <div class="ai-panel-body" id="learningPathResult">No result yet.</div>
+                </article>
+
+                <article class="ai-panel">
+                    <h3>Interview Prep (Module 9)</h3>
+                    <div class="ai-panel-body" id="interviewPrepResult">No result yet.</div>
+                </article>
+
+                <article class="ai-panel">
+                    <h3>Interview History</h3>
+                    <div class="ai-panel-body" id="interviewHistoryResult">No result yet.</div>
+                </article>
+            </div>
+        </section>
+
+        <section class="summary-card" style="margin-top: 1.1rem;">
+            <h2>My Applications</h2>
+            {% if applications %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Applied At</th>
+                                <th>Job Title</th>
+                                <th>Status</th>
+                                <th>Interview</th>
+                                <th>Admin Notes</th>
+                                <th>Rejection Reason</th>
+                                <th>Timeline</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for application, job in applications %}
+                                <tr>
+                                    <td>{{ application.applied_at }}</td>
+                                    <td>{{ job.job_title }}</td>
+                                    <td><span class="status-pill">{{ application.status }}</span></td>
+                                    <td>{{ application.interview_at or '-' }}</td>
+                                    <td>{{ application.admin_notes or '-' }}</td>
+                                    <td>{{ application.rejected_reason or '-' }}</td>
+                                    <td>
+                                        {% if application.timeline_events %}
+                                            <ul class="timeline-list">
+                                                {% for event in application.timeline_events[:4] %}
+                                                    <li>
+                                                        <strong>{{ event.event_type.replace('_', ' ').title() }}</strong>
+                                                        <span>{{ event.note or '-' }}</span>
+                                                        <small>{{ event.created_at }}</small>
+                                                    </li>
+                                                {% endfor %}
+                                            </ul>
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="meta">No applications yet. Use recommendations and apply to roles that match your skills.</p>
+            {% endif %}
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

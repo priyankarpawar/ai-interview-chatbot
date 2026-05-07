@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | Smart Career Guidance</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+    <main class="page-shell">
+        <header class="app-header">
+            <div class="brand"><span class="brand-mark">AI</span>Career Guidance Platform</div>
+            <a class="header-link" href="{{ url_for('auth.logout') }}">Logout</a>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-stack">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="dashboard-grid">
+            <section class="dashboard-card">
+                <p class="kicker">Student workspace</p>
+                <h1 class="dashboard-title">Welcome, {{ user.name }}</h1>
+                <p class="meta">Email: {{ user.email }}</p>
+                <p><span class="badge">{{ user.role }}</span></p>
+
+                <div class="metric-grid">
+                    <article class="metric-card">
+                        <h3>Profile Status</h3>
+                        <p>{% if profile %}Complete{% else %}Pending{% endif %}</p>
+                    </article>
+                    <article class="metric-card">
+                        <h3>Tech Skills</h3>
+                        <p>{% if profile and profile.technical_skills %}Listed{% else %}Not Added{% endif %}</p>
+                    </article>
+                    <article class="metric-card">
+                        <h3>Next Action</h3>
+                        <p>{% if profile %}Refine{% else %}Create{% endif %}</p>
+                    </article>
+                </div>
+
+                <div class="actions">
+                    <a href="{{ url_for('auth.student_profile') }}" class="btn btn-primary">
+                        {% if profile %}Edit Profile{% else %}Create Profile{% endif %}
+                    </a>
+                </div>
+            </section>
+
+            <section class="summary-card">
+                <h2>Profile Summary</h2>
+                {% if profile %}
+                    <div class="data-list">
+                        <div>
+                            <span class="data-label">Highest Education</span>
+                            {{ profile.highest_education }}
+                        </div>
+                        <div>
+                            <span class="data-label">Institution</span>
+                            {{ profile.institution }}
+                        </div>
+                        <div>
+                            <span class="data-label">Graduation Year</span>
+                            {{ profile.graduation_year }}
+                        </div>
+                        <div>
+                            <span class="data-label">Technical Skills</span>
+                            {{ profile.technical_skills }}
+                        </div>
+                    </div>
+                {% else %}
+                    <p class="meta">No profile data yet. Add education and technical skills to unlock personalized recommendations.</p>
+                    <div class="actions">
+                        <a href="{{ url_for('auth.student_profile') }}" class="btn btn-ghost">Add Details</a>
+                    </div>
+                {% endif %}
+            </section>
+        </section>
+    </main>
+</body>
+</html>

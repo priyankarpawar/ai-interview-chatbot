@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Smart Career Guidance</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+    <main class="page-shell">
+        <header class="app-header">
+            <div class="brand"><span class="brand-mark">AI</span>Career Guidance Platform</div>
+            <a class="header-link" href="{{ url_for('auth.logout') }}">Logout</a>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-stack">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="dashboard-grid">
+            <section class="dashboard-card">
+                <p class="kicker">Admin control</p>
+                <h1 class="dashboard-title">Administrator Dashboard</h1>
+                <p class="meta">Welcome, {{ user.name }}. Monitor platform quality and manage role-based access.</p>
+                <div class="actions">
+                    <span class="badge">{{ user.role }}</span>
+                </div>
+
+                <div class="metric-grid">
+                    <article class="metric-card">
+                        <h3>Session</h3>
+                        <p>Active</p>
+                    </article>
+                    <article class="metric-card">
+                        <h3>Access</h3>
+                        <p>Restricted</p>
+                    </article>
+                    <article class="metric-card">
+                        <h3>Environment</h3>
+                        <p>Local</p>
+                    </article>
+                </div>
+            </section>
+
+            <aside class="summary-card">
+                <h2>Account Snapshot</h2>
+                <div class="data-list">
+                    <div>
+                        <span class="data-label">Name</span>
+                        {{ user.name }}
+                    </div>
+                    <div>
+                        <span class="data-label">Email</span>
+                        {{ user.email }}
+                    </div>
+                    <div>
+                        <span class="data-label">Role</span>
+                        {{ user.role }}
+                    </div>
+                </div>
+                <p class="meta">This area is for administrator-only operations and oversight.</p>
+            </aside>
+        </section>
+    </main>
+</body>
+</html>

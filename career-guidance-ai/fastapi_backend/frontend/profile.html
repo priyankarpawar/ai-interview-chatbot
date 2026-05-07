@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Editing | Smart Career Guidance</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">Student Panel</div>
+            <ul class="nav-list">
+                <li><a href="dashboard.html" data-page="dashboard">Dashboard</a></li>
+                <li><a href="profile.html" data-page="profile">Profile Editing</a></li>
+                <li><a href="skills.html" data-page="skills">Skill Input</a></li>
+                <li><a href="skill-gap.html" data-page="skill-gap">Skill Gap Analysis</a></li>
+                <li><a href="courses.html" data-page="courses">Recommended Courses</a></li>
+                <li><a href="jobs.html" data-page="jobs">Job Recommendations</a></li>
+            </ul>
+        </aside>
+
+        <main class="main">
+            <div class="topbar">
+                <h1 class="title">Profile Editing</h1>
+                <button id="logoutBtn" class="btn-danger">Logout</button>
+            </div>
+
+            <section class="card">
+                <p class="subtitle">Update personal, education, and professional links.</p>
+                <div id="profileMessage" class="message"></div>
+
+                <form id="profileForm" class="form-grid">
+                    <div class="grid-2">
+                        <div>
+                            <label for="phone">Phone</label>
+                            <input id="phone" type="text">
+                        </div>
+                        <div>
+                            <label for="date_of_birth">Date of Birth</label>
+                            <input id="date_of_birth" type="date">
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div>
+                            <label for="college_name">College Name</label>
+                            <input id="college_name" type="text">
+                        </div>
+                        <div>
+                            <label for="degree">Degree</label>
+                            <input id="degree" type="text">
+                        </div>
+                    </div>
+
+                    <div class="grid-3">
+                        <div>
+                            <label for="branch">Branch</label>
+                            <input id="branch" type="text">
+                        </div>
+                        <div>
+                            <label for="current_year">Current Year</label>
+                            <input id="current_year" type="number" min="1" max="8">
+                        </div>
+                        <div>
+                            <label for="cgpa">CGPA</label>
+                            <input id="cgpa" type="number" step="0.01" min="0" max="10">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="projects">Projects</label>
+                        <textarea id="projects" rows="3"></textarea>
+                    </div>
+
+                    <div class="grid-2">
+                        <div>
+                            <label for="github_link">GitHub Link</label>
+                            <input id="github_link" type="url">
+                        </div>
+                        <div>
+                            <label for="linkedin_link">LinkedIn Link</label>
+                            <input id="linkedin_link" type="url">
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div>
+                            <label for="career_interest">Career Interest</label>
+                            <input id="career_interest" type="text">
+                        </div>
+                        <div>
+                            <label for="preferred_job_role">Preferred Job Role</label>
+                            <input id="preferred_job_role" type="text">
+                        </div>
+                    </div>
+
+                    <div class="grid-3">
+                        <div>
+                            <label for="skills">Skills (comma separated)</label>
+                            <textarea id="skills" rows="3"></textarea>
+                        </div>
+                        <div>
+                            <label for="programming_languages">Programming Languages</label>
+                            <textarea id="programming_languages" rows="3"></textarea>
+                        </div>
+                        <div>
+                            <label for="tools">Tools</label>
+                            <textarea id="tools" rows="3"></textarea>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Save Profile</button>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/common.js"></script>
+    <script src="assets/js/profile.js"></script>
+</body>
+</html>

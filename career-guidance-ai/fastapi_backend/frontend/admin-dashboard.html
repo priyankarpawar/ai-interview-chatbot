@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Smart Career Guidance</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">Admin Dashboard</div>
+            <ul class="nav-list">
+                <li><button class="nav-btn active" data-section="overview">Overview</button></li>
+                <li><button class="nav-btn" data-section="students">Students</button></li>
+                <li><button class="nav-btn" data-section="jobs">Manage Jobs</button></li>
+                <li><button class="nav-btn" data-section="skills">Manage Skills</button></li>
+                <li><button class="nav-btn" data-section="courses">Manage Courses</button></li>
+                <li><button class="nav-btn" data-section="analytics">Skill Gap Analytics</button></li>
+            </ul>
+        </aside>
+
+        <main class="main">
+            <div class="topbar">
+                <h1 class="title">Admin Management</h1>
+                <button id="logoutBtn" class="btn-danger">Logout</button>
+            </div>
+            <div id="globalMessage" class="message"></div>
+
+            <section id="section-overview" class="section">
+                <div class="grid-2">
+                    <div class="card">
+                        <h4>Total Students</h4>
+                        <div id="totalStudents" class="kpi">0</div>
+                    </div>
+                    <div class="card">
+                        <h4>Total Jobs</h4>
+                        <div id="totalJobs" class="kpi">0</div>
+                    </div>
+                    <div class="card">
+                        <h4>Total Applications</h4>
+                        <div id="totalApplications" class="kpi">0</div>
+                    </div>
+                    <div class="card">
+                        <h4>Profiles Completed</h4>
+                        <div id="profilesCompleted" class="kpi">0</div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="section-students" class="section hidden">
+                <div class="card">
+                    <h3>All Student Profiles</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>College</th>
+                                    <th>Preferred Role</th>
+                                    <th>Skills</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="section-jobs" class="section hidden stack">
+                <div class="card">
+                    <h3>Add Job</h3>
+                    <div id="jobsMessage" class="message"></div>
+                    <form id="jobForm" class="form-grid">
+                        <div class="grid-2">
+                            <div>
+                                <label for="job_title">Job Title</label>
+                                <input id="job_title" type="text" required>
+                            </div>
+                            <div>
+                                <label for="job_company">Company</label>
+                                <input id="job_company" type="text">
+                            </div>
+                        </div>
+                        <div class="grid-2">
+                            <div>
+                                <label for="job_location">Location</label>
+                                <input id="job_location" type="text">
+                            </div>
+                            <div>
+                                <label for="job_salary">Salary Range</label>
+                                <input id="job_salary" type="text">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="job_required_skills">Required Skills (comma separated)</label>
+                            <textarea id="job_required_skills" rows="3"></textarea>
+                        </div>
+                        <div>
+                            <label for="job_link">Job Link</label>
+                            <input id="job_link" type="url">
+                        </div>
+                        <button type="submit" class="btn-primary">Add Job</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>Manage Jobs</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>Company</th>
+                                    <th>Location</th>
+                                    <th>Salary</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="jobsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="section-skills" class="section hidden stack">
+                <div class="card">
+                    <h3>Add Skill</h3>
+                    <div id="skillsMessage" class="message"></div>
+                    <form id="skillForm" class="form-grid">
+                        <div class="grid-2">
+                            <div>
+                                <label for="skill_name">Skill Name</label>
+                                <input id="skill_name" type="text" required>
+                            </div>
+                            <div>
+                                <label for="skill_category">Category</label>
+                                <input id="skill_category" type="text" placeholder="Backend / Data / DevOps">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="skill_description">Description</label>
+                            <textarea id="skill_description" rows="3"></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary">Add Skill</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>Skills Table</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Skill Name</th>
+                                    <th>Category</th>
+                                    <th>Description</th>
+                                </tr>
+                            </thead>
+                            <tbody id="skillsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="section-courses" class="section hidden stack">
+                <div class="card">
+                    <h3>Add Course</h3>
+                    <div id="coursesMessage" class="message"></div>
+                    <form id="courseForm" class="form-grid">
+                        <div class="grid-2">
+                            <div>
+                                <label for="course_name">Course Name</label>
+                                <input id="course_name" type="text" required>
+                            </div>
+                            <div>
+                                <label for="course_platform">Platform</label>
+                                <input id="course_platform" type="text">
+                            </div>
+                        </div>
+                        <div class="grid-3">
+                            <div>
+                                <label for="course_skill_id">Skill ID</label>
+                                <input id="course_skill_id" type="number" min="1">
+                            </div>
+                            <div>
+                                <label for="course_duration">Duration</label>
+                                <input id="course_duration" type="text" placeholder="6 weeks">
+                            </div>
+                            <div>
+                                <label for="course_link">Course Link</label>
+                                <input id="course_link" type="url">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary">Add Course</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>Courses Table</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Course Name</th>
+                                    <th>Platform</th>
+                                    <th>Skill ID</th>
+                                    <th>Duration</th>
+                                </tr>
+                            </thead>
+                            <tbody id="coursesTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="section-analytics" class="section hidden">
+                <div class="card">
+                    <h3>Skill Gap Reports</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Report ID</th>
+                                    <th>Student</th>
+                                    <th>Target Role</th>
+                                    <th>Missing Skills</th>
+                                    <th>Recommended Courses</th>
+                                    <th>Created At</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gapTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/admin-auth.js"></script>
+    <script src="assets/js/admin-dashboard.js"></script>
+</body>
+</html>

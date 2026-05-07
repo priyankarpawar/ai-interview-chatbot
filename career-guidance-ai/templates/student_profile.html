@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Student Profile | Smart Career Guidance</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+    <main class="page-shell">
+        <header class="app-header">
+            <div class="brand"><span class="brand-mark">AI</span>Career Guidance Platform</div>
+            <a class="header-link" href="{{ url_for('student.dashboard') }}">Back to Dashboard</a>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-stack">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="dashboard-grid">
+            <aside class="summary-card">
+                <p class="kicker">Profile setup</p>
+                <h1 class="dashboard-title">Student Details</h1>
+                <p class="meta">Keep your profile accurate so recommendations and skill-gap analysis match your goals.</p>
+                <div class="highlight-row">
+                    <div class="highlight-item">Use clear education and branch details</div>
+                    <div class="highlight-item">List tools, languages, and frameworks</div>
+                    <div class="highlight-item">Set preferences (location/mode/salary) to improve AI matching</div>
+                </div>
+            </aside>
+
+            <section class="profile-card">
+                <form method="post" class="form-grid">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div>
+                        <label for="education" class="label">Education</label>
+                        <input id="education" name="education" type="text" class="input" placeholder="B.Tech in Computer Science" value="{{ profile.education if profile else '' }}" required>
+                    </div>
+
+                    <div>
+                        <label for="branch" class="label">Branch</label>
+                        <input id="branch" name="branch" type="text" class="input" placeholder="Computer Science" value="{{ profile.branch if profile else '' }}" required>
+                    </div>
+
+                    <div>
+                        <label for="skills" class="label">Skills</label>
+                        <textarea id="skills" name="skills" class="textarea" placeholder="Python, SQL, Flask, HTML, CSS, JavaScript" required>{{ profile.skills if profile else '' }}</textarea>
+                    </div>
+
+                    <div>
+                        <label for="interests" class="label">Interests</label>
+                        <textarea id="interests" name="interests" class="textarea" placeholder="AI, Data Analytics, Backend Development">{{ profile.interests if profile else '' }}</textarea>
+                    </div>
+
+                    <div>
+                        <label for="experience_level" class="label">Experience Level</label>
+                        {% set current_level = profile.experience_level if profile else '' %}
+                        <select id="experience_level" name="experience_level" class="input" required>
+                            <option value="">Select level</option>
+                            <option value="beginner" {% if current_level == 'beginner' %}selected{% endif %}>Beginner</option>
+                            <option value="intermediate" {% if current_level == 'intermediate' %}selected{% endif %}>Intermediate</option>
+                            <option value="advanced" {% if current_level == 'advanced' %}selected{% endif %}>Advanced</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="preferred_role" class="label">Preferred Role</label>
+                        <input id="preferred_role" name="preferred_role" type="text" class="input" placeholder="Data Analyst / Backend Developer" value="{{ profile.preferred_role if profile else '' }}">
+                    </div>
+
+                    <div>
+                        <label for="preferred_location" class="label">Preferred Location</label>
+                        <input id="preferred_location" name="preferred_location" type="text" class="input" placeholder="Bengaluru / Pune / Remote" value="{{ profile.preferred_location if profile else '' }}">
+                    </div>
+
+                    <div>
+                        <label for="preferred_work_mode" class="label">Preferred Work Mode</label>
+                        {% set current_mode = profile.preferred_work_mode if profile else '' %}
+                        <select id="preferred_work_mode" name="preferred_work_mode" class="input">
+                            <option value="" {% if not current_mode %}selected{% endif %}>No Preference</option>
+                            <option value="onsite" {% if current_mode == 'onsite' %}selected{% endif %}>Onsite</option>
+                            <option value="hybrid" {% if current_mode == 'hybrid' %}selected{% endif %}>Hybrid</option>
+                            <option value="remote" {% if current_mode == 'remote' %}selected{% endif %}>Remote</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="preferred_company_type" class="label">Preferred Company Type</label>
+                        <input id="preferred_company_type" name="preferred_company_type" type="text" class="input" placeholder="Startup / Product / Service / MNC" value="{{ profile.preferred_company_type if profile else '' }}">
+                    </div>
+
+                    <div>
+                        <label for="preferred_min_salary" class="label">Preferred Minimum Salary</label>
+                        <input id="preferred_min_salary" name="preferred_min_salary" type="number" min="0" step="0.01" class="input" placeholder="50000" value="{{ profile.preferred_min_salary if profile and profile.preferred_min_salary is not none else '' }}">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Save Profile</button>
+                </form>
+            </section>
+        </section>
+    </main>
+</body>
+</html>

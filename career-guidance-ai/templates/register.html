@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Register | Smart Career Guidance</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+    <main class="page-shell">
+        <header class="app-header">
+            <div class="brand"><span class="brand-mark">AI</span>Career Guidance Platform</div>
+            <a class="header-link" href="{{ url_for('auth.login') }}">Sign In</a>
+        </header>
+
+        <section class="auth-layout">
+            <aside class="auth-hero">
+                <div>
+                    <p class="kicker">Build your profile</p>
+                    <h1>Start with your skills, then map your next role.</h1>
+                    <p>Create your account to unlock personalized recommendations and a clear growth plan.</p>
+                </div>
+                <div class="highlight-row">
+                    <div class="highlight-item">One-click student profile setup</div>
+                    <div class="highlight-item">Role-based dashboard after login</div>
+                    <div class="highlight-item">Secure authentication and session handling</div>
+                </div>
+            </aside>
+
+            <section class="auth-card">
+                <h1>Create account</h1>
+                <p class="subtle">Register as a student and complete your profile.</p>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-stack">
+                            {% for category, message in messages %}
+                                <div class="flash flash-{{ category }}">{{ message }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <form method="post" action="{{ url_for('auth.register') }}" class="form-grid">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div>
+                        <label for="name" class="label">Full Name</label>
+                        <input id="name" name="name" type="text" class="input" required>
+                    </div>
+
+                    <div>
+                        <label for="email" class="label">Email</label>
+                        <input id="email" name="email" type="email" class="input" required>
+                    </div>
+
+                    <div>
+                        <label for="password" class="label">Password</label>
+                        <input id="password" name="password" type="password" minlength="8" class="input" required>
+                    </div>
+
+                    <div>
+                        <label for="confirm_password" class="label">Confirm Password</label>
+                        <input id="confirm_password" name="confirm_password" type="password" minlength="8" class="input" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Create Account</button>
+                </form>
+
+                <p class="auth-footer">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+            </section>
+        </section>
+    </main>
+</body>
+</html>

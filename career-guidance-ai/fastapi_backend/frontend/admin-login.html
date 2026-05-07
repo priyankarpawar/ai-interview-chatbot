@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | Smart Career Guidance</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+    <main class="auth-wrap">
+        <section class="auth-card">
+            <aside class="auth-hero">
+                <h1>Admin Control Panel</h1>
+                <p>Manage students, jobs, skills, courses, and analytics from one dashboard.</p>
+                <p>Use an admin account to continue.</p>
+            </aside>
+
+            <section class="auth-form">
+                <h2>Admin Login</h2>
+                <p class="subtitle">Authenticate with backend JWT login.</p>
+                <div id="adminLoginMessage" class="message"></div>
+
+                <form id="adminLoginForm" class="form-grid">
+                    <div>
+                        <label for="apiBaseUrl">API Base URL</label>
+                        <input id="apiBaseUrl" type="text" placeholder="http://127.0.0.1:8000/api/v1" required>
+                    </div>
+                    <div>
+                        <label for="email">Email</label>
+                        <input id="email" type="email" required>
+                    </div>
+                    <div>
+                        <label for="password">Password</label>
+                        <input id="password" type="password" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Login as Admin</button>
+                </form>
+                <div class="helper-row">
+                    <a class="text-link" href="index.html">Go to Student Login</a>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/admin-auth.js"></script>
+    <script src="assets/js/admin-login.js"></script>
+</body>
+</html>
